@@ -9,24 +9,20 @@
     "Hi, I’m Hila, a photographer, videographer and video editor. I blend nature with bold, vibrant color to tell stories. Take a look at my work below."
   ],
   "titles": {
-    "yoga": "Yoga",
-    "alma": "Alma",
-    "mey": "Mey",
+    "yoga": "roni Yoga",
+    "alma": "Alma open day",
+    "mey": "Mey jewelry",
     "shell": "Shell",
-    "nails": "Nails",
-    "mantrot": "Mantrot",
+    "nails": "haya Nails",
     "sinai": "Sinai",
-    "green": "Green",
+    "mantrot": "Mantrot",
     "color-grading": "Color Grading",
-    "pilates": "Pilates",
-    "icy-gold": "Icy Gold",
-    "retreat": "Retreat",
-    "my-room": "My Room"
+    "pilates": "alma Pilates",
+    "retreat": "alma Retreat"
   },
   "covers": {
     "alma": 10.44,
-    "sinai": 46.33,
-    "my-room": 17.77
+    "sinai": 46.33
   },
   "styles": {
     "about": {
