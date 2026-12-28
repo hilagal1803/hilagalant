@@ -205,6 +205,7 @@ function stillEntry({ name, file, category }) {
   const img = el('img', 'still');
   img.alt = '';
   img.src = file ? URL.createObjectURL(file) : `/assets/stills/${name}`;
+  img.style.objectPosition = (site.stillFocus || {})[name] || '';
   wrap.append(img);
   if (file) wrap.append(el('span', 'ed-badge', 'New'));
   const select = categorySelect(category);

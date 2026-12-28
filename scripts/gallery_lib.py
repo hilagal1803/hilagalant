@@ -176,11 +176,13 @@ def build_video_block(order_line, titles):
     )
 
 
-def build_still_block(name, category=None):
+def build_still_block(name, category=None, focus=None):
     if not (STILLS_DIR / name).exists():
         return None
     cat = f' data-cat="{esc(category)}"' if category else ""
-    return f'    <img class="still fade-in" src="/assets/stills/{name}"{cat} alt="" loading="lazy">'
+    # Which part of the photo stays visible in the square thumbnail
+    pos = f' style="object-position: {esc(focus)}"' if focus else ""
+    return f'    <img class="still fade-in" src="/assets/stills/{name}"{cat}{pos} alt="" loading="lazy">'
 
 
 def build_filters_block(used):
@@ -270,8 +272,9 @@ def rebuild_index_html():
 
     videos = [b for b in (build_video_block(l, titles) for l in read_order(VIDEOS_ORDER)) if b]
     still_categories = site.get("stillCategories", {})
+    still_focus = site.get("stillFocus", {})
     still_names = [n for n in read_order(STILLS_ORDER) if (STILLS_DIR / n).exists()]
-    stills = [build_still_block(n, still_categories.get(n)) for n in still_names]
+    stills = [build_still_block(n, still_categories.get(n), still_focus.get(n)) for n in still_names]
     filters = build_filters_block({still_categories.get(n) for n in still_names})
 
     home_blocks = {}
