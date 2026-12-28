@@ -1,4 +1,4 @@
-const OWNER = 'itayoriel';
+const OWNER = 'hilagal1803';
 const REPO = 'hilagalant';
 const BRANCH = 'main';
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
