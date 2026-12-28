@@ -20,7 +20,7 @@ Pages caches files for about 10 minutes, so check changes in a private window or
 |---|---|
 | `order/videos.txt` | Video order, one slug per line. An optional `,full-row` after the slug makes a video span the whole row, centered. |
 | `order/stills.txt` | Photo order, one filename per line. |
-| `content/site.json` | `roles`, `tagline`, `about` (lines of the Hebrew About text), `titles` (slug → displayed title), `covers` (slug → seconds into the video to use as its cover), `styles` (per-text font, size, color), `stillCategories` (photo filename → category key), `stillFocus` (photo filename → CSS `object-position` for its square thumbnail, only where the centered crop cuts something important). |
+| `content/site.json` | `roles`, `tagline`, `about` (lines of the About text, Hebrew or English), `titles` (slug → displayed title), `covers` (slug → seconds into the video to use as its cover), `styles` (per-text font, size, color), `stillCategories` (photo filename → category key), `stillFocus` (photo filename → CSS `object-position` for its square thumbnail, only where the centered crop cuts something important). |
 | `edit/categories.json` | The photo categories (key → label), in display order. A category button shows on the Stills page only once it has photos. |
 | `edit/styles.json` | The allowed fonts, and which texts can be styled (with their CSS selectors). |
 
@@ -53,7 +53,7 @@ python -c "import sys; sys.path.insert(0, 'scripts'); import gallery_lib; galler
 - Never commit raw/original video files to `main` (GitHub rejects files over 100MB, and they bloat the repo permanently). Always go through `assets/incoming/` or the editor.
 - The editor talks to the repo named in `edit/editor.js` (`OWNER` / `REPO` at the top). If the repo is ever renamed or moved to another account, update those two values.
 - The site must work on phones: desktop shows videos 2 per row and photos 3 per row, mobile shows 1 and 2.
-- Hebrew text is right-to-left (`dir="rtl"`) and uses Heebo.
+- Hebrew text is right-to-left and uses Heebo. The About text uses `dir="auto"`, so it follows whichever language it is written in.
 
 ## Working locally
 

@@ -209,7 +209,9 @@ def build_about_block(site):
     about = [esc(l) for l in site.get("about", []) if l.strip()]
     if not about:
         return ""
-    return '  <p class="about-text" dir="rtl" lang="he">' + "<br>\n    ".join(about) + "</p>"
+    # dir="auto" follows the text's own language, so English punctuation stays in place
+    lang = "he" if re.search(r"[\u0590-\u05ff]", "".join(about)) else "en"
+    return f'  <p class="about-text" dir="auto" lang="{lang}">' + "<br>\n    ".join(about) + "</p>"
 
 
 def build_styles_block(site):
