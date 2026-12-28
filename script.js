@@ -78,27 +78,79 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.querySelectorAll('.gallery-item.portrait').forEach((el) => portraitVideoObserver.observe(el));
 
+  const stills = Array.from(document.querySelectorAll('.still'));
+
+  const filterButtons = Array.from(document.querySelectorAll('.still-filters button'));
+  const applyFilter = (key) => {
+    stills.forEach((img) => { img.hidden = Boolean(key) && img.dataset.cat !== key; });
+    document.querySelector('.stills-grid').classList.toggle('filtered', Boolean(key));
+    filterButtons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.filter === key)));
+  };
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.filter;
+      applyFilter(key);
+      // Keep the category in the address, so a link to it can be shared
+      history.replaceState(null, '', key ? `#${key}` : location.pathname);
+    });
+  });
+  const linkedFilter = location.hash.slice(1);
+  if (linkedFilter && filterButtons.some((btn) => btn.dataset.filter === linkedFilter)) applyFilter(linkedFilter);
+
   const lightbox = document.getElementById('lightbox');
   const lightboxImg = document.getElementById('lightbox-img');
   if (lightbox && lightboxImg) {
-    document.querySelectorAll('.still').forEach((img) => {
+    let current = null;
+
+    const neighbor = (step) => {
+      const shown = stills.filter((img) => !img.hidden);
+      return shown[(shown.indexOf(current) + step + shown.length) % shown.length];
+    };
+
+    const show = (img) => {
+      current = img;
+      lightboxImg.src = img.src;
+      [1, -1].forEach((step) => { new Image().src = neighbor(step).src; });
+    };
+
+    stills.forEach((img) => {
       img.addEventListener('click', () => {
-        lightboxImg.src = img.src;
+        show(img);
         lightbox.classList.add('open');
       });
     });
 
     const closeLightbox = () => {
       lightbox.classList.remove('open');
-      lightboxImg.src = '';
+      lightboxImg.removeAttribute('src');
+      current = null;
     };
 
     lightbox.addEventListener('click', (e) => {
-      if (e.target === lightbox || e.target.closest('.lightbox-close')) closeLightbox();
+      if (e.target.closest('.lightbox-prev')) show(neighbor(-1));
+      else if (e.target.closest('.lightbox-next')) show(neighbor(1));
+      else if (e.target === lightbox || e.target.closest('.lightbox-close')) closeLightbox();
     });
 
     document.addEventListener('keydown', (e) => {
+      if (!current) return;
       if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') show(neighbor(-1));
+      if (e.key === 'ArrowRight') show(neighbor(1));
+    });
+
+    let touchStart = null;
+    lightbox.addEventListener('touchstart', (e) => {
+      // Two fingers means zooming, not swiping
+      touchStart = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    }, { passive: true });
+    lightbox.addEventListener('touchend', (e) => {
+      if (!touchStart || !current) return;
+      const dx = e.changedTouches[0].clientX - touchStart.x;
+      const dy = e.changedTouches[0].clientY - touchStart.y;
+      touchStart = null;
+      const zoomed = window.visualViewport && window.visualViewport.scale > 1.05;
+      if (!zoomed && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) show(neighbor(dx < 0 ? 1 : -1));
     });
   }
 });

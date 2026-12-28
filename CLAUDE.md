@@ -20,10 +20,11 @@ Pages caches files for about 10 minutes, so check changes in a private window or
 |---|---|
 | `order/videos.txt` | Video order, one slug per line. An optional `,full-row` after the slug makes a video span the whole row, centered. |
 | `order/stills.txt` | Photo order, one filename per line. |
-| `content/site.json` | `roles`, `tagline`, `about` (lines of the Hebrew About text), `titles` (slug → displayed title), `covers` (slug → seconds into the video to use as its cover), `styles` (per-text font, size, color). |
+| `content/site.json` | `roles`, `tagline`, `about` (lines of the Hebrew About text), `titles` (slug → displayed title), `covers` (slug → seconds into the video to use as its cover), `styles` (per-text font, size, color), `stillCategories` (photo filename → category key). |
+| `edit/categories.json` | The photo categories (key → label), in display order. A category button shows on the Stills page only once it has photos. |
 | `edit/styles.json` | The allowed fonts, and which texts can be styled (with their CSS selectors). |
 
-Everything in `index.html`, `videos/index.html` and `stills/index.html` between `<!-- NAME:START -->` and `<!-- NAME:END -->` (VIDEOS, STILLS, HERO, ABOUT, STYLES) is **generated** from those files by `scripts/gallery_lib.py`. Edits made directly inside those markers get overwritten.
+Everything in `index.html`, `videos/index.html` and `stills/index.html` between `<!-- NAME:START -->` and `<!-- NAME:END -->` (VIDEOS, STILLS, FILTERS, HERO, ABOUT, STYLES) is **generated** from those files by `scripts/gallery_lib.py`. Edits made directly inside those markers get overwritten.
 After changing data files, rebuild locally with:
 ```
 python -c "import sys; sys.path.insert(0, 'scripts'); import gallery_lib; gallery_lib.rebuild_index_html()"
@@ -42,7 +43,7 @@ python -c "import sys; sys.path.insert(0, 'scripts'); import gallery_lib; galler
 
 - `index.html`: home page (hero video, Videos and Stills buttons, About). `videos/index.html` and `stills/index.html`: the two portfolios. The nav is repeated by hand in each page. `contact/index.html`: contact page (Instagram, email, phone; not generated, edit directly).
 - `style.css`: all site styling. Palette: cream `#F7F2E9`, sky `#B7D6DC`, caramel `#A9683C`, ink `#2B2721`. Fonts: Jost (English), Heebo (Hebrew).
-- `script.js`: fade-ins, the click-to-play video facade, nav highlighting, shorts pausing when scrolled past, photo lightbox.
+- `script.js`: fade-ins, the click-to-play video facade, nav highlighting, shorts pausing when scrolled past, photo category filter, photo lightbox (arrows, keys, swipe).
 - `assets/hero.mp4`: background video on the hero. `assets/gallery/`: compressed videos and covers. `assets/stills/`: photos.
 - `CNAME`: custom domain. Don't delete it, or the site falls back to the github.io address.
 

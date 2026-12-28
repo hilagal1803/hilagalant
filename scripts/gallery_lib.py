@@ -23,6 +23,7 @@ VIDEOS_ORDER = ORDER_DIR / "videos.txt"
 STILLS_ORDER = ORDER_DIR / "stills.txt"
 SITE_JSON = ROOT / "content" / "site.json"
 STYLES_JSON = ROOT / "edit" / "styles.json"
+CATEGORIES_JSON = ROOT / "edit" / "categories.json"
 
 PLAY_BUTTON = (
     '<button class="v-play" aria-label="Play video"><svg viewBox="0 0 24 24" '
@@ -175,10 +176,24 @@ def build_video_block(order_line, titles):
     )
 
 
-def build_still_block(name):
+def build_still_block(name, category=None):
     if not (STILLS_DIR / name).exists():
         return None
-    return f'    <img class="still fade-in" src="/assets/stills/{name}" alt="" loading="lazy">'
+    cat = f' data-cat="{esc(category)}"' if category else ""
+    return f'    <img class="still fade-in" src="/assets/stills/{name}"{cat} alt="" loading="lazy">'
+
+
+def build_filters_block(used):
+    """Category buttons above the photos. Categories without photos are left out."""
+    categories = json.loads(CATEGORIES_JSON.read_text(encoding="utf-8"))
+    shown = [(key, label) for key, label in categories.items() if key in used]
+    if len(shown) < 2:
+        return ""
+    lines = ['  <div class="still-filters" role="group" aria-label="Filter photos">',
+             '    <button type="button" data-filter="" aria-pressed="true">All</button>']
+    lines += [f'    <button type="button" data-filter="{esc(key)}" aria-pressed="false">{esc(label)}</button>'
+              for key, label in shown]
+    return "\n".join(lines + ["  </div>"])
 
 
 def build_hero_block(site):
@@ -254,11 +269,14 @@ def rebuild_index_html():
     apply_chosen_covers(site)
 
     videos = [b for b in (build_video_block(l, titles) for l in read_order(VIDEOS_ORDER)) if b]
-    stills = [b for b in (build_still_block(n) for n in read_order(STILLS_ORDER)) if b]
+    still_categories = site.get("stillCategories", {})
+    still_names = [n for n in read_order(STILLS_ORDER) if (STILLS_DIR / n).exists()]
+    stills = [build_still_block(n, still_categories.get(n)) for n in still_names]
+    filters = build_filters_block({still_categories.get(n) for n in still_names})
 
     home_blocks = {}
     videos_blocks = {"VIDEOS": "\n".join(videos)}
-    stills_blocks = {"STILLS": "\n".join(stills)}
+    stills_blocks = {"STILLS": "\n".join(stills), "FILTERS": filters}
 
     if site:
         styles = build_styles_block(site)

@@ -18,6 +18,7 @@ let token = readToken();
 let site = {};
 let dirty = false;
 let saving = false;
+let categories = {};
 
 function readToken() {
   try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
@@ -186,7 +187,19 @@ function videoEntry({ slug, mods, title, file }) {
   return entry;
 }
 
-function stillEntry({ name, file }) {
+function categorySelect(value) {
+  const select = el('select', 'ed-category');
+  select.setAttribute('aria-label', 'Category');
+  Object.entries({ '': 'No category', ...categories }).forEach(([key, label]) => {
+    const opt = el('option', null, label);
+    opt.value = key;
+    select.append(opt);
+  });
+  select.value = categories[value] ? value : '';
+  return select;
+}
+
+function stillEntry({ name, file, category }) {
   const wrap = el('div', 'ed-still');
   wrap._data = { name, file: file || null };
   const img = el('img', 'still');
@@ -194,7 +207,9 @@ function stillEntry({ name, file }) {
   img.src = file ? URL.createObjectURL(file) : `/assets/stills/${name}`;
   wrap.append(img);
   if (file) wrap.append(el('span', 'ed-badge', 'New'));
-  wrap.append(removeButton(wrap));
+  const select = categorySelect(category);
+  select.addEventListener('change', markDirty);
+  wrap.append(select, removeButton(wrap));
   return wrap;
 }
 
@@ -225,11 +240,13 @@ function renderMedia(videoLines, stillLines) {
     const [slug, ...mods] = line.split(',').map((p) => p.trim());
     videosEl.append(videoEntry({ slug, mods: mods.filter(Boolean), title: titles[slug] || titleize(slug) }));
   });
-  stillLines.forEach((name) => stillsEl.append(stillEntry({ name })));
+  const cats = site.stillCategories || {};
+  stillLines.forEach((name) => stillsEl.append(stillEntry({ name, category: cats[name] })));
+  $('#ed-new-category').replaceChildren(...categorySelect('').children);
 
   const sortOpts = {
     animation: 180,
-    filter: '.ed-editable, .ed-remove, .ed-cover-btn',
+    filter: '.ed-editable, .ed-remove, .ed-cover-btn, .ed-category',
     preventOnFilter: false,
     onEnd: markDirty,
   };
@@ -260,7 +277,7 @@ $('#ed-add-photo').addEventListener('change', (e) => {
   let i = 0;
   for (const file of e.target.files) {
     const name = `photo-${Date.now()}-${i++}.jpg`;
-    stillsEl.append(stillEntry({ name, file }));
+    stillsEl.append(stillEntry({ name, file, category: $('#ed-new-category').value }));
   }
   e.target.value = '';
   markDirty();
@@ -497,6 +514,7 @@ function collect() {
   });
 
   const stillOrder = [];
+  const stillCategories = {};
   stillsEl.querySelectorAll('.ed-still').forEach((wrap) => {
     const { name, file } = wrap._data;
     if (wrap.classList.contains('ed-removed')) {
@@ -504,6 +522,8 @@ function collect() {
       return;
     }
     stillOrder.push(name);
+    const category = wrap.querySelector('.ed-category').value;
+    if (category) stillCategories[name] = category;
     if (file) uploads.push({ kind: 'photo', name, file });
   });
 
@@ -515,6 +535,7 @@ function collect() {
     about: lines($('#ed-about').innerText),
     titles,
     covers,
+    stillCategories,
     styles: JSON.parse(JSON.stringify(styles)),
   };
 
@@ -637,6 +658,7 @@ async function start() {
       readRepoText('content/site.json'),
     ]);
     site = siteTxt ? JSON.parse(siteTxt) : { roles: [], tagline: '', about: [], titles: {} };
+    categories = await (await fetch('/edit/categories.json', { cache: 'no-store' })).json();
     await initStylePanel();
     styles = JSON.parse(JSON.stringify(site.styles || {}));
     applyStyles();
