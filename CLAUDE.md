@@ -6,13 +6,13 @@ No build tools, no framework, no server: plain HTML/CSS/JS plus a few Python scr
 
 ## How a change reaches the live site
 
-Push to `main` → GitHub Pages redeploys in about a minute. If the push touched the site's data or media, the **Update site** workflow first rebuilds `index.html` and commits that back.
+Push to `main` → GitHub Pages redeploys in about a minute. If the push touched the site's data or media, the **Update site** workflow first rebuilds the pages and commits that back.
 Pages caches files for about 10 minutes, so check changes in a private window or with a hard refresh.
 
 ## Two ways content gets edited
 
 1. **Visual editor** at https://hila-galant.com/edit (`edit/`). Hila edits text, reorders, adds and removes videos and photos, picks video covers, and changes fonts, sizes and colors. It saves straight to GitHub through the API, using a GitHub access key stored in her browser.
-2. **Directly in this repo** (with Claude). Edit the **data files** below. Never hand-edit the generated parts of `index.html`.
+2. **Directly in this repo** (with Claude). Edit the **data files** below. Never hand-edit the generated parts of the pages.
 
 ## Data files are the source of truth
 
@@ -23,7 +23,7 @@ Pages caches files for about 10 minutes, so check changes in a private window or
 | `content/site.json` | `roles`, `tagline`, `about` (lines of the Hebrew About text), `titles` (slug → displayed title), `covers` (slug → seconds into the video to use as its cover), `styles` (per-text font, size, color). |
 | `edit/styles.json` | The allowed fonts, and which texts can be styled (with their CSS selectors). |
 
-Everything in `index.html` between `<!-- NAME:START -->` and `<!-- NAME:END -->` (VIDEOS, STILLS, HERO, ABOUT, STYLES) is **generated** from those files by `scripts/gallery_lib.py`. Edits made directly inside those markers get overwritten.
+Everything in `index.html`, `videos/index.html` and `stills/index.html` between `<!-- NAME:START -->` and `<!-- NAME:END -->` (VIDEOS, STILLS, HERO, ABOUT, STYLES) is **generated** from those files by `scripts/gallery_lib.py`. Edits made directly inside those markers get overwritten.
 After changing data files, rebuild locally with:
 ```
 python -c "import sys; sys.path.insert(0, 'scripts'); import gallery_lib; gallery_lib.rebuild_index_html()"
@@ -32,7 +32,7 @@ python -c "import sys; sys.path.insert(0, 'scripts'); import gallery_lib; galler
 
 ## Media pipeline (GitHub Actions)
 
-- `.github/workflows/site.yml` (**Update site**): runs on pushes to `main` that touch `assets/incoming/**`, `assets/gallery/**`, `assets/stills/**`, `order/**` or `content/**`. It compresses new uploads, cleans up deleted media, rebuilds `index.html` and commits as `hila-galant-bot`.
+- `.github/workflows/site.yml` (**Update site**): runs on pushes to `main` that touch `assets/incoming/**`, `assets/gallery/**`, `assets/stills/**`, `order/**` or `content/**`. It compresses new uploads, cleans up deleted media, rebuilds the pages and commits as `hila-galant-bot`.
 - `.github/workflows/ingest-videos.yml` (**Process uploaded videos**): the editor uploads big videos in ~40MB pieces to a temporary `upload-*` branch. This workflow joins the pieces, compresses them, adds the result to `main` and deletes the branch. Raw videos never enter `main`'s history.
 - Uploading through the repo also works: drop a raw video into `assets/incoming/gallery/` or a photo into `assets/incoming/stills/` and push. The filename becomes the slug and the title.
 - Video encoding (`scripts/process_incoming.py`): 720px wide, 30fps, H.264 **baseline** profile (needed for iPhone Safari playback), CRF 24, AAC 128k, faststart. Covers are 480px wide and picked automatically from inside the clip (skipping dark frames) unless `covers` in `site.json` sets a time.
@@ -40,7 +40,7 @@ python -c "import sys; sys.path.insert(0, 'scripts'); import gallery_lib; galler
 
 ## Other files
 
-- `index.html`: main page (hero video, About, Videos, Stills). `contact/index.html`: contact page (Instagram, email, phone; not generated, edit directly).
+- `index.html`: home page (hero video, Videos and Stills buttons, About). `videos/index.html` and `stills/index.html`: the two portfolios. The nav is repeated by hand in each page. `contact/index.html`: contact page (Instagram, email, phone; not generated, edit directly).
 - `style.css`: all site styling. Palette: cream `#F7F2E9`, sky `#B7D6DC`, caramel `#A9683C`, ink `#2B2721`. Fonts: Jost (English), Heebo (Hebrew).
 - `script.js`: fade-ins, the click-to-play video facade, nav highlighting, shorts pausing when scrolled past, photo lightbox.
 - `assets/hero.mp4`: background video on the hero. `assets/gallery/`: compressed videos and covers. `assets/stills/`: photos.

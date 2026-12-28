@@ -1,7 +1,8 @@
-"""Shared helpers for building index.html from the data files:
+"""Shared helpers for building the pages (index.html, videos/index.html,
+stills/index.html) from the data files:
 order/videos.txt, order/stills.txt (display order) and content/site.json
 (hero text, about text, custom video titles). Everything between the
-<!-- X:START --> / <!-- X:END --> markers in index.html is generated."""
+<!-- X:START --> / <!-- X:END --> markers in those pages is generated."""
 
 import hashlib
 import html as html_lib
@@ -13,6 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 INDEX_HTML = ROOT / "index.html"
+VIDEOS_HTML = ROOT / "videos" / "index.html"
+STILLS_HTML = ROOT / "stills" / "index.html"
 GALLERY_DIR = ROOT / "assets" / "gallery"
 STILLS_DIR = ROOT / "assets" / "stills"
 ORDER_DIR = ROOT / "order"
@@ -164,8 +167,8 @@ def build_video_block(order_line, titles):
     return (
         f'  <div class="{entry_classes}">\n'
         f'    <p class="video-title">{esc(title)}</p>\n'
-        f'    <div class="{item_classes}" data-src="assets/gallery/{slug}.mp4">\n'
-        f'      <img class="v-thumb" src="assets/gallery/{slug}.jpg?v={version}" alt="" loading="lazy">\n'
+        f'    <div class="{item_classes}" data-src="/assets/gallery/{slug}.mp4">\n'
+        f'      <img class="v-thumb" src="/assets/gallery/{slug}.jpg?v={version}" alt="" loading="lazy">\n'
         f"      {PLAY_BUTTON}\n"
         "    </div>\n"
         "  </div>"
@@ -175,7 +178,7 @@ def build_video_block(order_line, titles):
 def build_still_block(name):
     if not (STILLS_DIR / name).exists():
         return None
-    return f'    <img class="still fade-in" src="assets/stills/{name}" alt="" loading="lazy">'
+    return f'    <img class="still fade-in" src="/assets/stills/{name}" alt="" loading="lazy">'
 
 
 def build_hero_block(site):
@@ -231,27 +234,38 @@ def replace_between_markers(html, name, new_content):
     )
     m = pattern.search(html)
     if not m:
-        raise RuntimeError(f"Could not find {name} markers in index.html")
+        raise RuntimeError(f"Could not find {name} markers in the page")
     body = f"\n{new_content}" if new_content else ""
     replacement = f"{m.group(1)}{body}\n{m.group(2)}{m.group(3)}"
     return html[:m.start()] + replacement + html[m.end():]
 
 
+def update_page(path, blocks):
+    html = path.read_text(encoding="utf-8")
+    for name, content in blocks.items():
+        html = replace_between_markers(html, name, content)
+    path.write_text(html, encoding="utf-8")
+
+
 def rebuild_index_html():
-    html = INDEX_HTML.read_text(encoding="utf-8")
+    """Rebuild every generated page: home, videos and stills."""
     site = load_site()
     titles = site.get("titles", {})
     apply_chosen_covers(site)
 
     videos = [b for b in (build_video_block(l, titles) for l in read_order(VIDEOS_ORDER)) if b]
-    html = replace_between_markers(html, "VIDEOS", "\n".join(videos))
-
     stills = [b for b in (build_still_block(n) for n in read_order(STILLS_ORDER)) if b]
-    html = replace_between_markers(html, "STILLS", "\n".join(stills))
+
+    home_blocks = {}
+    videos_blocks = {"VIDEOS": "\n".join(videos)}
+    stills_blocks = {"STILLS": "\n".join(stills)}
 
     if site:
-        html = replace_between_markers(html, "HERO", build_hero_block(site))
-        html = replace_between_markers(html, "ABOUT", build_about_block(site))
-        html = replace_between_markers(html, "STYLES", build_styles_block(site))
+        styles = build_styles_block(site)
+        home_blocks = {"HERO": build_hero_block(site), "ABOUT": build_about_block(site), "STYLES": styles}
+        videos_blocks["STYLES"] = styles
+        stills_blocks["STYLES"] = styles
 
-    INDEX_HTML.write_text(html, encoding="utf-8")
+    update_page(INDEX_HTML, home_blocks)
+    update_page(VIDEOS_HTML, videos_blocks)
+    update_page(STILLS_HTML, stills_blocks)

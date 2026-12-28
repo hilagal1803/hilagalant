@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // Old links to /#videos and /#stills now live on their own pages
+  if (location.hash === '#videos' || location.hash === '#stills') location.replace('/' + location.hash.slice(1));
+</script>
 <title>Hila Galant — Creative Direction</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,8 +25,6 @@
   <a href="/" class="logo">HG</a>
   <nav>
     <a href="#about">About</a>
-    <a href="#videos">Videos</a>
-    <a href="#stills">Stills</a>
     <a href="/contact">Contact</a>
   </nav>
 </header>
@@ -42,6 +44,10 @@
     <p class="role">Editor</p>
     <p class="tagline">Creating Colorful And Unique Visuals</p>
     <!-- HERO:END -->
+    <div class="hero-links">
+      <a href="/videos">Videos</a>
+      <a href="/stills">Stills</a>
+    </div>
   </div>
 
   <div class="scroll-hint fade-in-load">
@@ -55,126 +61,6 @@
   <p class="about-text" dir="rtl" lang="he">Hi, I’m Hila, a photographer, videographer and video editor. I blend nature with bold, vibrant color to tell stories. Take a look at my work below.</p>
   <!-- ABOUT:END -->
 </section>
-
-<section class="gallery" id="videos">
-  <h2 class="section-title">Videos</h2>
-  <!-- VIDEOS:START -->
-  <div class="gallery-entry">
-    <p class="video-title">roni Yoga</p>
-    <div class="gallery-item portrait fade-in video-facade" data-src="assets/gallery/yoga.mp4">
-      <img class="v-thumb" src="assets/gallery/yoga.jpg?v=68a02a4a" alt="" loading="lazy">
-      <button class="v-play" aria-label="Play video"><svg viewBox="0 0 24 24" width="20" height="20"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg></button>
-    </div>
-  </div>
-  <div class="gallery-entry">
-    <p class="video-title">Alma open day</p>
-    <div class="gallery-item portrait fade-in video-facade" data-src="assets/gallery/alma.mp4">
-      <img class="v-thumb" src="assets/gallery/alma.jpg?v=17965805" alt="" loading="lazy">
-      <button class="v-play" aria-label="Play video"><svg viewBox="0 0 24 24" width="20" height="20"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg></button>
-    </div>
-  </div>
-  <div class="gallery-entry">
-    <p class="video-title">Mey jewelry</p>
-    <div class="gallery-item portrait fade-in video-facade" data-src="assets/gallery/mey.mp4">
-      <img class="v-thumb" src="assets/gallery/mey.jpg?v=1d39a7ce" alt="" loading="lazy">
-      <button class="v-play" aria-label="Play video"><svg viewBox="0 0 24 24" width="20" height="20"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg></button>
-    </div>
-  </div>
-  <div class="gallery-entry">
-    <p class="video-title">Shell</p>
-    <div class="gallery-item portrait fade-in video-facade" data-src="assets/gallery/shell.mp4">
-      <img class="v-thumb" src="assets/gallery/shell.jpg?v=50d62847" alt="" loading="lazy">
-      <button class="v-play" aria-label="Play video"><svg viewBox="0 0 24 24" width="20" height="20"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg></button>
-    </div>
-  </div>
-  <div class="gallery-entry">
-    <p class="video-title">haya Nails</p>
-    <div class="gallery-item portrait fade-in video-facade" data-src="assets/gallery/nails.mp4">
-      <img class="v-thumb" src="assets/gallery/nails.jpg?v=3e2bf31e" alt="" loading="lazy">
-      <button class="v-play" aria-label="Play video"><svg viewBox="0 0 24 24" width="20" height="20"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg></button>
-    </div>
-  </div>
-  <div class="gallery-entry">
-    <p class="video-title">Sinai</p>
-    <div class="gallery-item fade-in video-facade" data-src="assets/gallery/sinai.mp4">
-      <img class="v-thumb" src="assets/gallery/sinai.jpg?v=e3a5da8c" alt="" loading="lazy">
-      <button class="v-play" aria-label="Play video"><svg viewBox="0 0 24 24" width="20" height="20"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg></button>
-    </div>
-  </div>
-  <div class="gallery-entry">
-    <p class="video-title">Mantrot</p>
-    <div class="gallery-item fade-in video-facade" data-src="assets/gallery/mantrot.mp4">
-      <img class="v-thumb" src="assets/gallery/mantrot.jpg?v=7de3332a" alt="" loading="lazy">
-      <button class="v-play" aria-label="Play video"><svg viewBox="0 0 24 24" width="20" height="20"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg></button>
-    </div>
-  </div>
-  <div class="gallery-entry">
-    <p class="video-title">Color Grading</p>
-    <div class="gallery-item fade-in video-facade" data-src="assets/gallery/color-grading.mp4">
-      <img class="v-thumb" src="assets/gallery/color-grading.jpg?v=bdd6b756" alt="" loading="lazy">
-      <button class="v-play" aria-label="Play video"><svg viewBox="0 0 24 24" width="20" height="20"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg></button>
-    </div>
-  </div>
-  <div class="gallery-entry">
-    <p class="video-title">alma Pilates</p>
-    <div class="gallery-item portrait fade-in video-facade" data-src="assets/gallery/pilates.mp4">
-      <img class="v-thumb" src="assets/gallery/pilates.jpg?v=1b97e1df" alt="" loading="lazy">
-      <button class="v-play" aria-label="Play video"><svg viewBox="0 0 24 24" width="20" height="20"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg></button>
-    </div>
-  </div>
-  <div class="gallery-entry">
-    <p class="video-title">alma Retreat</p>
-    <div class="gallery-item portrait fade-in video-facade" data-src="assets/gallery/retreat.mp4">
-      <img class="v-thumb" src="assets/gallery/retreat.jpg?v=00bfc6d1" alt="" loading="lazy">
-      <button class="v-play" aria-label="Play video"><svg viewBox="0 0 24 24" width="20" height="20"><polygon points="6,4 20,12 6,20" fill="currentColor"/></svg></button>
-    </div>
-  </div>
-  <!-- VIDEOS:END -->
-</section>
-
-<section class="stills" id="stills">
-  <h2 class="section-title">Stills</h2>
-  <div class="stills-grid">
-    <!-- STILLS:START -->
-    <img class="still fade-in" src="assets/stills/photo-1796717508017-0.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1796717548046-0.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1792946560224-0.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1796717508018-1.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1797783136444-1.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1796717531060-0.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1796717539305-0.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1797783136444-3.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1792946570561-0.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1796717559357-0.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1796717559358-1.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1796717548046-1.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1792946581526-1.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1792946581525-0.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1796717894760-0.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1796717887378-0.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1796717887378-1.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1796717904516-0.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1797783136443-0.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1796717887378-2.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1796717960670-0.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/still-05.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1797783136444-4.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/still-07.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1791359665013-0.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1797783136444-2.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1797783136444-5.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/photo-1792946554877-0.jpg" alt="" loading="lazy">
-    <img class="still fade-in" src="assets/stills/still-12.jpg" alt="" loading="lazy">
-  <!-- STILLS:END -->
-  </div>
-</section>
-
-<div class="lightbox" id="lightbox">
-  <button class="lightbox-close" aria-label="Close">
-    <svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-  </button>
-  <img class="lightbox-img" id="lightbox-img" src="" alt="">
-</div>
 
 <script src="script.js"></script>
 </body>
