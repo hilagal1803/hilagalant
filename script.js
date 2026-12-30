@@ -82,7 +82,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const filterButtons = Array.from(document.querySelectorAll('.still-filters button'));
   const applyFilter = (key) => {
-    stills.forEach((img) => { img.hidden = Boolean(key) && img.dataset.cat !== key; });
+    stills.forEach((img) => {
+      img.hidden = Boolean(key) && img.dataset.cat !== key;
+      // A category can have its own photo order
+      img.style.order = key ? img.dataset.catPos || '' : '';
+    });
     document.querySelector('.stills-grid').classList.toggle('filtered', Boolean(key));
     filterButtons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.filter === key)));
   };
@@ -103,7 +107,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let current = null;
 
     const neighbor = (step) => {
-      const shown = stills.filter((img) => !img.hidden);
+      const shown = stills.filter((img) => !img.hidden).sort((a, b) => a.style.order - b.style.order);
       return shown[(shown.indexOf(current) + step + shown.length) % shown.length];
     };
 

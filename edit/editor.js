@@ -20,6 +20,12 @@ let dirty = false;
 let saving = false;
 let categories = {};
 
+// Photos: the main ("All") order, plus a separate order for any category arranged on its own
+let stillAll = [];
+let stillCatOrder = {};
+let stillView = '';
+let stillHistory = [];
+
 function readToken() {
   try { return localStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
 }
@@ -138,7 +144,7 @@ function makeEditable(node, singleLine) {
   }
 }
 
-function removeButton(target) {
+function removeButton(target, onToggle) {
   const btn = el('button', 'ed-remove', '✕');
   btn.type = 'button';
   btn.title = 'Remove';
@@ -147,6 +153,7 @@ function removeButton(target) {
     const removed = target.classList.toggle('ed-removed');
     btn.textContent = removed ? '↺' : '✕';
     btn.title = removed ? 'Bring back' : 'Remove';
+    onToggle?.();
     markDirty();
   });
   return btn;
@@ -206,13 +213,125 @@ function stillEntry({ name, file, category }) {
   img.alt = '';
   img.src = file ? URL.createObjectURL(file) : `/assets/stills/${name}`;
   img.style.objectPosition = (site.stillFocus || {})[name] || '';
+  img.draggable = false;
   wrap.append(img);
   if (file) wrap.append(el('span', 'ed-badge', 'New'));
   const select = categorySelect(category);
-  select.addEventListener('change', markDirty);
-  wrap.append(select, removeButton(wrap));
+  select.addEventListener('change', () => { markDirty(); renderStills(); });
+  const pos = el('input', 'ed-pos');
+  pos.type = 'text';
+  pos.inputMode = 'numeric';
+  pos.title = 'Type a number to move this photo there';
+  pos.setAttribute('aria-label', 'Photo position');
+  pos.addEventListener('focus', () => pos.select());
+  pos.addEventListener('keydown', (e) => { if (e.key === 'Enter') pos.blur(); });
+  pos.addEventListener('change', () => moveStillTo(wrap, parseInt(pos.value, 10)));
+  wrap.append(pos, select, removeButton(wrap, numberStills));
   return wrap;
 }
+
+const isRemoved = (wrap) => wrap.classList.contains('ed-removed');
+const stillCategory = (wrap) => wrap.querySelector('.ed-category').value;
+
+function stillsIn(key) {
+  if (!key) return [...stillAll];
+  const members = stillAll.filter((w) => stillCategory(w) === key);
+  const own = (stillCatOrder[key] || []).filter((w) => members.includes(w));
+  return [...own, ...members.filter((w) => !own.includes(w))];
+}
+
+function numberStills() {
+  let n = 0;
+  [...stillsEl.children].forEach((wrap) => {
+    const pos = wrap.querySelector('.ed-pos');
+    pos.value = isRemoved(wrap) ? '' : ++n;
+    pos.disabled = isRemoved(wrap);
+  });
+}
+
+function renderStills() {
+  const list = stillsIn(stillView);
+  // Only touch the page when something moved, so the scroll position stays put
+  if (list.length !== stillsEl.children.length || list.some((w, i) => stillsEl.children[i] !== w)) {
+    stillsEl.replaceChildren(...list);
+  }
+  numberStills();
+
+  $('#ed-tabs').replaceChildren(...Object.entries({ '': 'All', ...categories }).map(([key, label]) => {
+    const tab = el('button', 'ed-tab', `${label} (${stillsIn(key).length})`);
+    tab.type = 'button';
+    tab.setAttribute('aria-pressed', String(key === stillView));
+    tab.addEventListener('click', () => {
+      showStills(key);
+      // From deep in a long list, go back to the first photo of the new one
+      if ($('#stills').getBoundingClientRect().top < 0) $('#stills').scrollIntoView();
+    });
+    return tab;
+  }));
+  const ownOrder = Boolean(stillView && stillCatOrder[stillView]);
+  $('#ed-arrange-note').textContent = !stillView
+    ? 'This is the order visitors see first.'
+    : ownOrder
+      ? `${categories[stillView]} has its own order. Moving photos here doesn't change All.`
+      : `Same order as All for now. Move a photo here and ${categories[stillView]} gets its own order.`;
+  $('#ed-follow-all').hidden = !ownOrder;
+  $('#ed-undo').disabled = !stillHistory.length;
+}
+
+function showStills(key) {
+  stillView = key;
+  $('#ed-new-category').value = key;
+  renderStills();
+}
+
+function rememberStills() {
+  stillHistory.push({ all: [...stillAll], cats: { ...stillCatOrder }, view: stillView });
+}
+
+function setStillOrder(list) {
+  rememberStills();
+  if (stillView) stillCatOrder[stillView] = list;
+  else stillAll = list;
+  markDirty();
+  renderStills();
+}
+
+function moveStillTo(wrap, target) {
+  const rest = stillsIn(stillView).filter((w) => w !== wrap);
+  const visible = rest.filter((w) => !isRemoved(w));
+  if (!Number.isFinite(target)) { numberStills(); return; }
+  const index = Math.min(Math.max(target, 1), visible.length + 1) - 1;
+  const before = visible[index];
+  rest.splice(before ? rest.indexOf(before) : rest.length, 0, wrap);
+  if (rest.some((w, i) => stillsEl.children[i] !== w)) setStillOrder(rest);
+  else numberStills();
+  wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  wrap.classList.add('ed-moved');
+  setTimeout(() => wrap.classList.remove('ed-moved'), 1600);
+}
+
+$('#ed-undo').addEventListener('click', () => {
+  const last = stillHistory.pop();
+  if (!last) return;
+  // Photos added since that move stay, at the end
+  stillAll = [...last.all, ...stillAll.filter((w) => !last.all.includes(w))];
+  stillCatOrder = last.cats;
+  stillView = last.view;
+  markDirty();
+  showStills(stillView);
+});
+
+$('#ed-follow-all').addEventListener('click', () => {
+  rememberStills();
+  delete stillCatOrder[stillView];
+  markDirty();
+  renderStills();
+});
+
+$('#ed-size').addEventListener('click', (e) => {
+  const small = stillsEl.classList.toggle('ed-compact');
+  e.target.textContent = small ? 'Bigger photos' : 'Smaller photos';
+});
 
 function renderText() {
   const rolesEl = $('#ed-roles');
@@ -234,7 +353,6 @@ function renderText() {
 
 function renderMedia(videoLines, stillLines) {
   videosEl.querySelectorAll('.ed-entry').forEach((n) => n.remove());
-  stillsEl.innerHTML = '';
   const titles = site.titles || {};
 
   videoLines.forEach((line) => {
@@ -242,17 +360,35 @@ function renderMedia(videoLines, stillLines) {
     videosEl.append(videoEntry({ slug, mods: mods.filter(Boolean), title: titles[slug] || titleize(slug) }));
   });
   const cats = site.stillCategories || {};
-  stillLines.forEach((name) => stillsEl.append(stillEntry({ name, category: cats[name] })));
+  stillAll = stillLines.map((name) => stillEntry({ name, category: cats[name] }));
+  const byName = new Map(stillAll.map((w) => [w._data.name, w]));
+  stillCatOrder = Object.fromEntries(Object.entries(site.stillCategoryOrder || {})
+    .filter(([key]) => categories[key])
+    .map(([key, names]) => [key, names.map((n) => byName.get(n)).filter(Boolean)]));
   $('#ed-new-category').replaceChildren(...categorySelect('').children);
+  showStills('');
 
   const sortOpts = {
     animation: 180,
-    filter: '.ed-editable, .ed-remove, .ed-cover-btn, .ed-category',
+    filter: '.ed-editable, .ed-remove, .ed-cover-btn, .ed-category, .ed-pos',
     preventOnFilter: false,
     onEnd: markDirty,
   };
   Sortable.create(videosEl, { ...sortOpts, draggable: '.ed-entry' });
-  Sortable.create(stillsEl, { ...sortOpts, draggable: '.ed-still' });
+  Sortable.create(stillsEl, {
+    ...sortOpts,
+    draggable: '.ed-still',
+    forceFallback: true,
+    fallbackOnBody: true,
+    fallbackTolerance: 4,
+    // On a phone: hold a photo for a moment to pick it up, so scrolling still works
+    delay: 200,
+    delayOnTouchOnly: true,
+    touchStartThreshold: 5,
+    scrollSensitivity: 110,
+    scrollSpeed: 18,
+    onEnd: (e) => { if (e.oldIndex !== e.newIndex) setStillOrder([...stillsEl.children]); },
+  });
 }
 
 function usedVideoSlugs() {
@@ -278,8 +414,11 @@ $('#ed-add-photo').addEventListener('change', (e) => {
   let i = 0;
   for (const file of e.target.files) {
     const name = `photo-${Date.now()}-${i++}.jpg`;
-    stillsEl.append(stillEntry({ name, file, category: $('#ed-new-category').value }));
+    stillAll.push(stillEntry({ name, file, category: $('#ed-new-category').value }));
   }
+  // Show the new photos even if they went to a category other than the open one
+  if ($('#ed-new-category').value !== stillView) stillView = '';
+  renderStills();
   e.target.value = '';
   markDirty();
   stillsEl.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -516,7 +655,7 @@ function collect() {
 
   const stillOrder = [];
   const stillCategories = {};
-  stillsEl.querySelectorAll('.ed-still').forEach((wrap) => {
+  stillAll.forEach((wrap) => {
     const { name, file } = wrap._data;
     if (wrap.classList.contains('ed-removed')) {
       if (!file) deletions.push(`assets/stills/${name}`);
@@ -528,6 +667,10 @@ function collect() {
     if (file) uploads.push({ kind: 'photo', name, file });
   });
 
+  const stillCategoryOrder = Object.fromEntries(Object.keys(stillCatOrder)
+    .map((key) => [key, stillsIn(key).filter((w) => !isRemoved(w)).map((w) => w._data.name)])
+    .filter(([, names]) => names.length));
+
   const roles = [...document.querySelectorAll('#ed-roles .role')].map((p) => p.textContent.trim()).filter(Boolean);
   const newSite = {
     ...site,
@@ -537,6 +680,7 @@ function collect() {
     titles,
     covers,
     stillCategories,
+    stillCategoryOrder,
     styles: JSON.parse(JSON.stringify(styles)),
   };
 
@@ -614,9 +758,14 @@ saveBtn.addEventListener('click', async () => {
 
     site = newSite;
     videosEl.querySelectorAll('.ed-entry.ed-removed').forEach((n) => n.remove());
-    stillsEl.querySelectorAll('.ed-still.ed-removed').forEach((n) => n.remove());
-    document.querySelectorAll('.ed-entry, .ed-still').forEach((n) => { n._data.file = null; n._data.coverTime = null; });
-    document.querySelectorAll('.ed-badge').forEach((n) => n.remove());
+    stillAll = stillAll.filter((w) => !isRemoved(w));
+    stillHistory = [];
+    renderStills();
+    [...videosEl.querySelectorAll('.ed-entry'), ...stillAll].forEach((n) => {
+      n._data.file = null;
+      n._data.coverTime = null;
+      n.querySelectorAll('.ed-badge').forEach((b) => b.remove());
+    });
 
     dirty = false;
     setStatus(uploads.length

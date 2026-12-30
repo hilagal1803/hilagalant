@@ -176,13 +176,28 @@ def build_video_block(order_line, titles):
     )
 
 
-def build_still_block(name, category=None, focus=None):
+def build_still_block(name, category=None, focus=None, cat_pos=None):
     if not (STILLS_DIR / name).exists():
         return None
     cat = f' data-cat="{esc(category)}"' if category else ""
+    # Place within its own category, when that category has its own order
+    if cat_pos is not None:
+        cat += f' data-cat-pos="{cat_pos}"'
     # Which part of the photo stays visible in the square thumbnail
     pos = f' style="object-position: {esc(focus)}"' if focus else ""
     return f'    <img class="still fade-in" src="/assets/stills/{name}"{cat}{pos} alt="" loading="lazy">'
+
+
+def category_positions(names, categories, category_order):
+    """Photo -> place inside its category, only for categories that have their own order.
+    Photos missing from that order (new ones) come after it, in the main order."""
+    positions = {}
+    for key, wanted in (category_order or {}).items():
+        members = [n for n in names if categories.get(n) == key]
+        ordered = [n for n in dict.fromkeys(wanted) if n in members]
+        ordered += [n for n in members if n not in ordered]
+        positions.update({n: i for i, n in enumerate(ordered)})
+    return positions
 
 
 def build_filters_block(used):
@@ -276,7 +291,8 @@ def rebuild_index_html():
     still_categories = site.get("stillCategories", {})
     still_focus = site.get("stillFocus", {})
     still_names = [n for n in read_order(STILLS_ORDER) if (STILLS_DIR / n).exists()]
-    stills = [build_still_block(n, still_categories.get(n), still_focus.get(n)) for n in still_names]
+    cat_pos = category_positions(still_names, still_categories, site.get("stillCategoryOrder"))
+    stills = [build_still_block(n, still_categories.get(n), still_focus.get(n), cat_pos.get(n)) for n in still_names]
     filters = build_filters_block({still_categories.get(n) for n in still_names})
 
     home_blocks = {}
